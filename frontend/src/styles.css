@@ -62,3 +62,23 @@ a.card:hover, a.card:focus-visible { border-color: var(--accent); }
 .tile .s { font-size: .78rem; color: var(--muted); }
 .bar-track { display: block; height: 8px; border-radius: 4px; background: var(--line); min-width: 60px; overflow: hidden; }
 .bar-track i { display: block; height: 100%; background: var(--accent); }
+
+input[type='search'] { min-width: 12rem; }
+.jump button[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.more { display: flex; gap: 8px; justify-content: center; margin: 14px 0; }
+button.btn { cursor: pointer; }
+button.btn:hover, button.btn:focus-visible { border-color: var(--accent); }
+.search { position: relative; margin-left: auto; }
+.search input { width: min(20rem, 70vw); }
+.search ul {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 10; width: min(26rem, 92vw);
+  margin: 0; padding: 4px; list-style: none; background: var(--card);
+  border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgb(0 0 0 / .15);
+  max-height: 60vh; overflow-y: auto;
+}
+.search li { display: flex; gap: 8px; align-items: baseline; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.search li.on { background: var(--bg); outline: 1px solid var(--accent); }
+.search li.none { color: var(--muted); cursor: default; }
+.search .kind { font-size: .68rem; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); min-width: 3.2rem; }
+.search .label { font-weight: 600; }
+.search .muted { font-size: .82rem; margin-left: auto; text-align: right; }

@@ -1,6 +1,6 @@
 import os
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Response
 
 from ..views import group_lifters
 from .deps import get_store
@@ -15,10 +15,11 @@ from .schemas import (
     lifter_out,
     meet_summary,
 )
+from .external import ExternalRecords, ExternalSnapshotOut
 from .store import MeetRecord, Store
 
 
-def mount_api(app: FastAPI, store: Store):
+def mount_api(app: FastAPI, store: Store, external: ExternalRecords | None = None):
     contact = os.environ.get("BGOPL_CONTACT", "(contact address not set)")
     def record(slug: str) -> MeetRecord:
         rec = store.meets.get(slug)
@@ -47,18 +48,21 @@ def mount_api(app: FastAPI, store: Store):
                     equipment: str = Query("classic", pattern="^(classic|equipped)$"),
                     division: str | None = None,
                     weight_class: str | None = None,
+                    event: str = Query("SBD", pattern="^(SBD|B)$"),
                     limit: int = Query(50, ge=1, le=500),
                     store: Store = Depends(get_store)):
-        rows = store.rankings(sex, equipment, division, weight_class)[:limit]
+        rows = store.rankings(sex, equipment, division, weight_class, event)[:limit]
         return [RankingRowOut(rank=i, lifter=lifter_out(x, rec.slug))
                 for i, (rec, x) in enumerate(rows, 1)]
     
     @app.get("/api/rankings/classes", response_model=list[str], tags=["rankings"])
     def list_weight_classes(sex: str | None = Query(None, pattern="^[FM]$"),
                         equipment: str = Query("classic", pattern="^(classic|equipped)$"),
-                        division: str | None = None, store: Store = Depends(get_store)):
+                        division: str | None = None,
+                        event: str = Query("SBD", pattern="^(SBD|B)$"),
+                        store: Store = Depends(get_store)):
         """Weight classes that have a ranked result, for the filter in the rankings table."""
-        return store.weight_classes(sex, equipment, division)
+        return store.weight_classes(sex, equipment, division, event)
     
     @app.get("/api/athletes/{sex}/{name}", response_model=list[LifterOut], tags=["athletes"])
     def api_athlete(sex: str, name: str):
@@ -66,6 +70,13 @@ def mount_api(app: FastAPI, store: Store):
         if not results:
             raise HTTPException(404, "lifter not found")
         return [lifter_out(x, rec.slug) for rec, x in results]
+
+    @app.get("/api/external-records", response_model=ExternalSnapshotOut, tags=["records"])
+    def api_external_records(response: Response):
+        """Records Bulgarian lifters set at EPF/IPF meets, from the last snapshot of
+        OpenPowerlifting. Empty until the refresh job has run once."""
+        response.headers["Cache-Control"] = "public, max-age=300"
+        return external.get() if external else ExternalSnapshotOut()
 
     @app.get("/api/info", tags=["meta"])
     def api_info():

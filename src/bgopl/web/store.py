@@ -89,12 +89,13 @@ class Store:
         return sorted(out, key=lambda t: t[0].slug, reverse=True)
 
     def rankings(self, sex: str | None = None, equipment: str = "classic",
-                 division: str | None = None, weight_class: str | None = None) -> list[tuple[MeetRecord, Lifter]]:
+                 division: str | None = None, weight_class: str | None = None,
+                 event: str = "SBD") -> list[tuple[MeetRecord, Lifter]]:
         best: dict[tuple[str, str], tuple[MeetRecord, Lifter]] = {}
         for rec in self.meets.values():
             for x in rec.lifters:
                 if (x.status is not LifterStatus.RANKED or x.points is None
-                        or x.equipment != equipment
+                        or x.equipment != equipment or x.event != event
                         or (sex and x.sex != sex) or (division and x.division != division)
                         or (weight_class and x.class_label != weight_class)):
                     continue
@@ -105,9 +106,9 @@ class Store:
         return sorted(best.values(), key=lambda t: (-t[1].points, t[1].name))
 
     def weight_classes(self, sex: str | None = None, equipment: str = "classic",
-    division: str | None = None) -> list[str]:
+    division: str | None = None, event: str = "SBD") -> list[str]:
         labels = {x.class_label for rec in self.meets.values() for x in rec.lifters
             if x.status is LifterStatus.RANKED and x.points is not None
-            and x.class_label and x.equipment == equipment
+            and x.class_label and x.equipment == equipment and x.event == event
             and (not sex or x.sex == sex) and (not division or x.division == division)}
         return sorted(labels, key=_class_order)

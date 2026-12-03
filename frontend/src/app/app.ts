@@ -4,10 +4,11 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { catchError, of } from 'rxjs';
 
 import { ApiService } from './api';
+import { SearchBox } from './shared/search-box';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, SearchBox],
   template: `
     <header>
       <div class="bar">
@@ -17,8 +18,10 @@ import { ApiService } from './api';
             >Meets</a
           >
           <a routerLink="/rankings" routerLinkActive="active">Rankings</a>
+          <a routerLink="/records" routerLinkActive="active">Records</a>
           <a href="/docs">API</a>
         </nav>
+        <app-search-box />
       </div>
     </header>
     <main><router-outlet /></main>

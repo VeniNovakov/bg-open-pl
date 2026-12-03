@@ -8,13 +8,15 @@ import { ApiService, Lifter, MeetSummary } from '../api';
 import { buildResults, personalBests, pointsHistory } from '../athlete-stats';
 import { SEX_LABEL, kg, placeText, points } from '../format';
 import { Loaded, load } from '../load';
+import { cityOf } from '../geo';
 import { AttemptsComponent } from '../shared/attempts';
 import { PointsChartComponent } from '../shared/points-chart';
+import { RouteMapComponent, Stop } from '../shared/route-map';
 import { StatusBadgeComponent } from '../shared/status-badge';
 
 @Component({
   selector: 'app-athlete-page',
-  imports: [RouterLink, KeyValuePipe, AttemptsComponent, PointsChartComponent, StatusBadgeComponent],
+  imports: [RouterLink, KeyValuePipe, AttemptsComponent, PointsChartComponent, RouteMapComponent, StatusBadgeComponent],
   template: `
     <p><a routerLink="/app">← All meets</a></p>
     @let s = state();
@@ -46,8 +48,13 @@ import { StatusBadgeComponent } from '../shared/status-badge';
           <app-points-chart [points]="history()" />
         }
 
+        @if (travel().stops.length) {
+          <h2>Travel <span class="sub">· meets in Bulgaria</span></h2>
+          <app-route-map [meets]="travel().stops" [skipped]="travel().skipped" />
+        }
+
         <h2>Results</h2>
-        @for (r of results(); track r.lifter.meet + r.lifter.equipment) {
+        @for (r of results(); track r.lifter.meet + r.lifter.equipment + r.lifter.event) {
           <section class="card" style="margin-bottom: 16px">
             <h3>
               <a [routerLink]="['/meets', r.lifter.meet]">{{ r.meet?.title ?? r.lifter.meet }}</a>
@@ -58,7 +65,7 @@ import { StatusBadgeComponent } from '../shared/status-badge';
               <div class="tile"><div class="k">Place</div><div class="v">{{ place(r.lifter) }}</div></div>
               <div class="tile"><div class="k">Class</div>
                 <div class="v">{{ r.lifter.weight_class ? r.lifter.weight_class + ' kg' : '–' }}</div>
-                <div class="s">{{ r.lifter.division }} · {{ r.lifter.equipment }}</div></div>
+                <div class="s">{{ r.lifter.division }} · {{ r.lifter.equipment }}{{ r.lifter.event === 'B' ? ' · bench press' : '' }}</div></div>
               <div class="tile"><div class="k">Bodyweight</div><div class="v">{{ kg(r.lifter.body_weight_kg) }}</div><div class="s">kg</div></div>
               <div class="tile"><div class="k">Total</div><div class="v">{{ kg(r.lifter.total_kg) }}</div><div class="s">kg</div></div>
               <div class="tile"><div class="k">Points</div><div class="v">{{ points(r.lifter.points) }}</div>
@@ -114,6 +121,20 @@ export class AthletePage {
   protected readonly results = computed(() => buildResults(this.data().lifters, this.data().meets));
   protected readonly bests = computed(() => personalBests(this.data().lifters));
   protected readonly history = computed(() => pointsHistory(this.data().lifters, this.data().meets));
+  /** One stop per meet (an athlete can have two entries at a meet), placed by the meet's town. */
+  protected readonly travel = computed(() => {
+    const seen = new Set<string>();
+    const stops: Stop[] = [];
+    let skipped = 0;
+    for (const { meet } of this.results()) {
+      if (!meet || seen.has(meet.slug)) continue;
+      seen.add(meet.slug);
+      const city = cityOf(meet.title, meet.city);
+      if (city && meet.date) stops.push({ city, date: meet.date, title: meet.title ?? meet.slug });
+      else skipped++;
+    }
+    return { stops, skipped };
+  });
   protected readonly clubs = computed(() => [
     ...new Set(this.data().lifters.map((l) => l.club).filter(Boolean)),
   ]);

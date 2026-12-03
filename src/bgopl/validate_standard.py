@@ -77,12 +77,14 @@ def _check_lifts(lifter: Lifter) -> list[Issue]:
 def _check_total_and_points(lifter: Lifter) -> list[Issue]:
     out: list[Issue] = []
     who = _who(lifter)
-    bests = [lift.best_kg for lift in lifter.lifts.values()]
+    bench_only = lifter.event == "B"
+    bests = ([lifter.lifts["B"].best_kg] if bench_only
+             else [lift.best_kg for lift in lifter.lifts.values()])
     if all(b is not None for b in bests):
         total = sum(bests, Decimal(0))
         if lifter.total_kg is None:
             out.append(_issue("TOTAL_MISSING", Severity.ERROR,
-                              f"{who}: all three lifts have a best ({total} kg) but no total",
+                              f"{who}: every lift of the event has a best ({total} kg) but no total",
                               lifter))
         elif lifter.total_kg != total:
             out.append(_issue("TOTAL_MISMATCH", Severity.ERROR,
@@ -108,7 +110,8 @@ def _check_total_and_points(lifter: Lifter) -> list[Issue]:
     if lifter.body_weight_kg is None or lifter.sex is None:
         return out
     for sex in ("F", "M"):
-        calc = ipf_gl_points(sex, lifter.equipment, lifter.body_weight_kg, lifter.total_kg)
+        calc = ipf_gl_points(sex, lifter.equipment, lifter.body_weight_kg, lifter.total_kg,
+                             lifter.event)
         if calc is not None and abs(calc - lifter.points) <= POINTS_TOLERANCE:
             if sex != lifter.sex:
                 out.append(_issue(
@@ -116,7 +119,8 @@ def _check_total_and_points(lifter: Lifter) -> list[Issue]:
                     f"{who}: the printed points fit the {sex} coefficients, but the section says "
                     f"{lifter.sex}", lifter))
             return out
-    calc = ipf_gl_points(lifter.sex, lifter.equipment, lifter.body_weight_kg, lifter.total_kg)
+    calc = ipf_gl_points(lifter.sex, lifter.equipment, lifter.body_weight_kg, lifter.total_kg,
+                         lifter.event)
     if calc is None:
         out.append(_issue("POINTS_NOT_CHECKED", Severity.INFO,
                           f"{who}: no IPF GL coefficients for {lifter.sex} {lifter.equipment}",

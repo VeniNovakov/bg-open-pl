@@ -116,5 +116,7 @@ def group_lifters(lifters: list[Lifter]) -> list[tuple[str, list[Lifter]]]:
         else:
             klass = f"{first.class_label} kg" if first.class_label else "no class"
             header = f"{sex} | {first.division} | {klass} | {first.equipment}"
+            if first.event == "B":
+                header += " | bench press"
         out.append((header, members))
     return out

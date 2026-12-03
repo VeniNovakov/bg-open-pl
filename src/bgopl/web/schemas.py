@@ -34,6 +34,7 @@ class LifterOut(BaseModel):
     total_kg: float | None
     points: float | None
     points_kind: str
+    event: str  # "SBD" full power, "B" bench press only
     meet: str  # meet slug
 
 
@@ -90,7 +91,8 @@ def lifter_out(lifter: Lifter, slug: str) -> LifterOut:
         place=lifter.place, body_weight_kg=_f(lifter.body_weight_kg),
         squat=_lift(lifter.lifts["S"]), bench=_lift(lifter.lifts["B"]),
         deadlift=_lift(lifter.lifts["D"]), total_kg=_f(lifter.total_kg),
-        points=_f(lifter.points), points_kind=lifter.points_kind, meet=slug)
+        points=_f(lifter.points), points_kind=lifter.points_kind, event=lifter.event,
+        meet=slug)
 
 
 def finding_out(issue) -> FindingOut:

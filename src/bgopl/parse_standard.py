@@ -67,6 +67,7 @@ ATTEMPT_HEADER_RE = re.compile(
 LIFT_OF_WORD = {"клек": "S", "лег": "B", "squat": "S", "bench": "B"} 
 WOMEN_WORDS = ("жени", "women")
 MEN_WORDS = ("мъже", "men")
+BENCH_WORDS = {"b", "bp", "bench", "лег", "bench press", "вдигане от лег"}
 GUEST_MARKERS = {"n/a", "na", "н/д", "гост", "guest"}
 CLASS_RE = re.compile(
     r"^(?:[mм]\s*\d\s*-\s*)?(?P<n>\d+(?:[.,]\d+)?)\s*(?P<plus>\+)?\s*(?:кг|kg)?$", re.IGNORECASE
@@ -172,6 +173,7 @@ def parse_team_text(text: str) -> tuple[str, list[int], int | None] | None:
 class _Parser:
     def __init__(self, rows: list[tuple[int, list]]) -> None:
         self.rows = rows
+        self.event = "SBD"
         self.issues: list[Issue] = []
         self.cols: dict[str, int] = {}
         self.attempt_cols: dict[str, list[int]] = {}
@@ -402,6 +404,7 @@ class _Parser:
             points_kind=self.points_kind,
             team_points=_int(self._cell(cells, self.cols["team_points"]))
             if "team_points" in self.cols else None,
+            event=self.event,
         )
 
     # -- derived tables ----------------------------------------------------------------------
@@ -465,6 +468,8 @@ def parse_standard(path: str | Path, sheet: str | None = None) -> StandardMeet:
         elif federation is None:
             federation = texts[0]
             meet_date = _parse_date(cells[1]) if len(cells) > 1 else None
+            if len(texts) > 2 and texts[2].lower() in BENCH_WORDS:
+                parser.event = "B"
     if title is None:
         parser.issue("META_TITLE_MISSING", Severity.WARNING, "no title row")
     if meet_date is None:
@@ -485,4 +490,5 @@ def parse_standard(path: str | Path, sheet: str | None = None) -> StandardMeet:
         raw_rows=raw_rows,
         issues=parser.issues,
         parser_version=PARSER_VERSION,
+        event=parser.event,
     )

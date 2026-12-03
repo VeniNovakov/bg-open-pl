@@ -12,7 +12,7 @@ export function lifter(over: Partial<Lifter> = {}): Lifter {
     squat: lift([[200, 'good'], [210, 'good'], [220, 'fail']], 210),
     bench: lift([[130, 'good'], [140, 'fail'], [140, 'fail']], 130),
     deadlift: lift([[240, 'good'], [250, 'good'], [260, 'good']], 260),
-    total_kg: 600, points: 80, points_kind: 'IPF GL', meet: '2026-01-01', ...over,
+    total_kg: 600, points: 80, points_kind: 'IPF GL', event: 'SBD', meet: '2026-01-01', ...over,
   };
 }
 

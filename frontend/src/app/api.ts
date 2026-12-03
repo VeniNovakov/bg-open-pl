@@ -30,6 +30,8 @@ export interface Lifter {
   total_kg: number | null;
   points: number | null;
   points_kind: string;
+  /** 'SBD' = full power, 'B' = bench press only */
+  event: 'SBD' | 'B';
   meet: string;
 }
 
@@ -76,7 +78,33 @@ export interface RankingQuery {
   equipment?: string;
   division?: string;
   weight_class?: string;
+  event?: 'SBD' | 'B' | string;
   limit?: number;
+}
+
+export interface ExternalRecord {
+  kg: number;
+  lifter: string;
+  date: string;
+  fed: string;
+  /** OpenPowerlifting meet path, e.g. "epf/1814". */
+  meet: string;
+}
+
+export interface ExternalSection {
+  sex: string;
+  equipment: string;
+  /** Local age division; '' = all ages. */
+  division: string;
+  title: string;
+  stale: boolean;
+  rows: { label: string; records: Record<string, ExternalRecord> }[];
+}
+
+export interface ExternalSnapshot {
+  generated_at: string | null;
+  stale_pages: number;
+  sections: ExternalSection[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -85,6 +113,10 @@ export class ApiService {
 
   info(): Observable<Info> {
     return this.http.get<Info>('/api/info');
+  }
+
+  externalRecords(): Observable<ExternalSnapshot> {
+    return this.http.get<ExternalSnapshot>('/api/external-records');
   }
 
   meets(): Observable<MeetSummary[]> {

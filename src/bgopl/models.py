@@ -154,6 +154,7 @@ class Lifter:
     points: Decimal | None
     points_kind: str  # header text of the points column, e.g. "IPF GL точки"
     team_points: int | None
+    event: str = "SBD"  # "SBD" = full power, "B" = bench press only
 
     def __str__(self) -> str:
         from .views import lifter_line
@@ -201,6 +202,7 @@ class StandardMeet:
     issues: list[Issue] = field(default_factory=list)
     parser_name: str = "standard"
     parser_version: str = "0.1.0"
+    event: str = "SBD"  # "SBD" = full power, "B" = bench press only (cell C of the date row)
 
     def __iter__(self):
         return iter(self.lifters)

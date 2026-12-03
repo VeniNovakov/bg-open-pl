@@ -45,8 +45,20 @@ def wilks_factor(bodyweight_kg: Decimal, sex: str) -> Decimal | None:
 def wilks_factor_female(bodyweight_kg: Decimal) -> Decimal | None:
     return wilks_factor(bodyweight_kg, "F")
 
-def ipf_gl_points(sex: str, equipment: str, bodyweight_kg: Decimal, total_kg: Decimal) -> Decimal | None:
-    coeffs = _IPF_GL.get((sex, equipment))
+# IPF GL coefficients for bench press only (the "B" event); same formula, other constants.
+_IPF_GL_BENCH = {
+    ("F", "classic"): (142.40398, 442.52671, 0.04724),
+    ("F", "equipped"): (221.82209, 357.00377, 0.02937),
+    ("M", "classic"): (320.98041, 281.40258, 0.01008),
+    ("M", "equipped"): (381.22073, 733.79378, 0.02398),
+}
+
+
+def ipf_gl_points(sex: str, equipment: str, bodyweight_kg: Decimal, total_kg: Decimal,
+                  event: str = "SBD") -> Decimal | None:
+    """IPF GL points; event "SBD" = full power (the total), "B" = bench press only."""
+    table = _IPF_GL_BENCH if event == "B" else _IPF_GL
+    coeffs = table.get((sex, equipment))
     if coeffs is None:
         return None
     
