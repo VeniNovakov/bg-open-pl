@@ -26,7 +26,9 @@ deployment. The CV may claim only what is actually built here.
   - `web/`: FastAPI app. `app.py` (`create_app`), `api.py` (routes), `store.py` (in-memory
     data), `schemas.py`, `external.py` (OPL snapshot reader), `athlete.py`,
     `clubs.py` (club pages; current club = the one on the latest result).
-  - `tests/`: pytest suite.
+  - `db/`: SQLAlchemy models (`users`, `sessions`) and Alembic migrations (`alembic.ini` at
+    the root, Postgres from `compose.yaml`). Not wired into the app yet.
+  - `tests/`: pytest suite (`test_db.py` needs `BGOPL_TEST_DSN`).
 - `frontend/`: Angular 20 app served under `/app/`. Pages in `src/app/pages/`, shared
   components in `src/app/shared/`, global theme in `src/styles.css`.
 - `scripts/`
@@ -47,7 +49,7 @@ deployment. The CV may claim only what is actually built here.
 - Frontend: from `frontend/`, `npm run build:app`. Site at `/app/`.
 - Docker: see `README.md` (data is mounted, never baked in).
 - Env vars: `BGOPL_DATA_DIR`, `BGOPL_SUPPRESS_FILE`, `BGOPL_FRONTEND_DIR`, `BGOPL_CONTACT`,
-  `BGOPL_EXTERNAL_RECORDS`.
+  `BGOPL_EXTERNAL_RECORDS`, `BGOPL_DATABASE_URL`.
 - Python 3.14 in `.venv`, macOS and zsh on the user's machine.
 
 ## Domain notes

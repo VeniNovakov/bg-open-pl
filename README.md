@@ -56,6 +56,22 @@ Use another port with `-p 9000:8000` (the container always listens on 8000).
   `data/` are excluded by `.dockerignore`.
 - The server runs as a non-root user (uid 10001) with `uvicorn` on port 8000.
 
+## Database (accounts, in progress)
+
+Accounts and sessions live in Postgres. The site does not use it yet, and runs without it.
+
+```bash
+cp .env.example .env            # then set POSTGRES_PASSWORD
+docker compose up -d --wait
+pip install -e ".[web,db]"
+set -a; source .env; set +a     # loads BGOPL_DATABASE_URL
+alembic upgrade head
+```
+
+`docker compose down` stops it and keeps the data; `down -v` deletes the data.
+
+To run the database tests too, set `BGOPL_TEST_DSN="$BGOPL_DATABASE_URL"` before pytest.
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |
