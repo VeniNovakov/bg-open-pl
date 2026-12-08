@@ -24,16 +24,16 @@ import { StatusBadgeComponent } from '../shared/status-badge';
       @case ('loading') { <p class="state">Loading…</p> }
       @case ('error') { <p class="state error">{{ s.message }}</p> }
       @case ('ready') {
-        <h1>{{ name() }}</h1>
+        <div class="hero"><h1>{{ name() }}</h1>
         <p class="sub">{{ sexLabel() }}@if (clubs().length) { · {{ clubs().join(', ') }} }
-          · {{ results().length }} meet{{ results().length === 1 ? '' : 's' }}</p>
+          · {{ results().length }} meet{{ results().length === 1 ? '' : 's' }}</p></div>
 
         @for (e of bests() | keyvalue; track e.key) {
           @if (e.value.length) {
             <h2>Personal bests <span class="sub">· {{ e.key }}</span></h2>
             <div class="tiles">
               @for (b of e.value; track b.label) {
-                <div class="tile">
+                <div class="tile" [attr.data-lift]="b.label.toLowerCase()">
                   <div class="k">{{ b.label }}</div>
                   <div class="v">{{ b.isPoints ? points(b.value) : kg(b.value) + ' kg' }}</div>
                   <div class="s"><a [routerLink]="['/meets', b.meet]">{{ b.meet }}</a></div>
@@ -75,10 +75,10 @@ import { StatusBadgeComponent } from '../shared/status-badge';
               <tr><th>Lift</th><th>Attempts</th><th class="n">Best</th><th>Share of total</th></tr>
               @for (l of lifts; track l.key; let i = $index) {
                 <tr>
-                  <td>{{ l.label }}</td>
+                  <td><strong>{{ l.label }}</strong></td>
                   <td><app-attempts [lift]="r.lifter[l.key]" /></td>
                   <td class="n">{{ kg(r.shares[i].best) }}</td>
-                  <td><span class="bar-track" [attr.title]="r.shares[i].percent + '%'"><i [style.width.%]="r.shares[i].percent"></i></span></td>
+                  <td><span class="bar-track" [attr.title]="r.shares[i].percent + '%'"><i [class]="l.key" [style.width.%]="r.shares[i].percent"></i></span></td>
                 </tr>
               }
             </table></div>

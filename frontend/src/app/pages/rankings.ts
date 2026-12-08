@@ -109,14 +109,14 @@ const SORT_VALUE: Record<SortKey, (r: RankingRow) => string | number> = {
         <div class="wrap"><table>
           <tr>
             @for (c of columns; track c.key) {
-              <th [class.n]="c.numeric" [attr.aria-sort]="ariaSort(c.key)">
+              <th [class.n]="c.numeric" [attr.data-k]="c.key" [attr.aria-sort]="ariaSort(c.key)">
                 <button type="button" (click)="sortBy(c.key)">{{ c.label }}{{ arrow(c.key) }}</button>
               </th>
             }
           </tr>
           @for (r of shownRows(); track r.lifter.name + r.lifter.meet) {
             <tr>
-              <td>{{ r.rank }}</td>
+              <td class="rk" [attr.data-r]="r.rank">{{ r.rank }}</td>
               <td><a [routerLink]="link(r.lifter)">{{ r.lifter.name }}</a></td>
               <td>{{ r.lifter.club }}</td>
               <td>{{ r.lifter.weight_class }}</td>
