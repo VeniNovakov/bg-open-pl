@@ -79,7 +79,8 @@ export interface ClubSummary {
   members: number;
   lifters: number;
   meets: number;
-  last_meet: string;
+  /** Null for a new club with no results. */
+  last_meet: string | null;
 }
 
 export interface ClubMember {
@@ -87,12 +88,15 @@ export interface ClubMember {
   sex: 'F' | 'M' | null;
   current: boolean;
   results: number;
-  last_meet: string;
+  /** Null for someone an owner moved here. */
+  last_meet: string | null;
   best_points: number | null;
 }
 
 export interface Club {
   name: string;
+  /** Other spellings merged into this club. */
+  also: string[];
   members: ClubMember[];
   meets: { slug: string; lifters: number }[];
   best: { sex: 'F' | 'M'; equipment: string; rows: RankingRow[] }[];
@@ -124,6 +128,29 @@ export interface AdminClaim {
   /** False when no result has this name any more. */
   found: boolean;
   created_at: string;
+}
+
+export interface ClubMove {
+  id: number;
+  status: 'pending' | 'approved';
+  lifter: string;
+  from: string;
+  to: string;
+  moved_on: string;
+}
+
+export interface MyClubs {
+  clubs: { name: string; merged: string[] }[];
+  moves: (ClubMove & { can_accept: boolean })[];
+  waiting_new: string[];
+  all_clubs: string[];
+}
+
+export interface AdminClubs {
+  requests: { id: number; email: string; name: string; new: boolean }[];
+  owners: { club: string; club_id: number; email: string; user_id: number }[];
+  moves: ClubMove[];
+  log: { at: string; email: string | null; action: string }[];
 }
 
 /** The server refuses account changes without it (CSRF protection). */
@@ -256,6 +283,49 @@ export class ApiService {
 
   club(name: string): Observable<Club> {
     return this.http.get<Club>('/api/clubs/detail', { params: new HttpParams().set('name', name) });
+  }
+
+  clubStatus(name: string): Observable<{ owner: boolean; waiting: boolean }> {
+    return this.http.get<{ owner: boolean; waiting: boolean }>('/api/club-status', {
+      params: new HttpParams().set('name', name),
+    });
+  }
+
+  askForClub(kind: 'own' | 'new', name: string): Observable<unknown> {
+    return this.http.post(`/api/club-requests/${kind}`, { name }, OWN_PAGE);
+  }
+
+  myClubs(): Observable<MyClubs> {
+    return this.http.get<MyClubs>('/api/my/clubs');
+  }
+
+  mergeClubs(keep: string, absorb: string): Observable<unknown> {
+    return this.http.post('/api/clubs/merge', { keep, absorb }, OWN_PAGE);
+  }
+
+  splitClub(name: string): Observable<unknown> {
+    return this.http.post('/api/clubs/split', { name }, OWN_PAGE);
+  }
+
+  moveLifter(sex: string, name: string, to: string, movedOn: string): Observable<{ status: string }> {
+    const body = { sex, name, to, moved_on: movedOn };
+    return this.http.post<{ status: string }>('/api/moves', body, OWN_PAGE);
+  }
+
+  decideMove(id: number, action: 'approve' | 'reject'): Observable<unknown> {
+    return this.http.post(`/api/moves/${id}`, { action }, OWN_PAGE);
+  }
+
+  adminClubs(): Observable<AdminClubs> {
+    return this.http.get<AdminClubs>('/api/admin/clubs');
+  }
+
+  decideClubRequest(id: number, action: 'approve' | 'reject'): Observable<unknown> {
+    return this.http.post(`/api/admin/club-requests/${id}`, { action }, OWN_PAGE);
+  }
+
+  removeClubOwner(clubId: number, userId: number): Observable<unknown> {
+    return this.http.delete(`/api/admin/clubs/${clubId}/owners/${userId}`, OWN_PAGE);
   }
 
   athlete(sex: string, name: string): Observable<Lifter[]> {

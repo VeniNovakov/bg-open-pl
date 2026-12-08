@@ -75,15 +75,15 @@ class ClubSummaryOut(BaseModel):
     members: int  # lifters whose current club this is
     lifters: int  # everyone who ever lifted for it
     meets: int
-    last_meet: str
+    last_meet: str | None  # null for a new club with no results
 
 
 class ClubMemberOut(BaseModel):
     name: str
     sex: str | None
     current: bool
-    results: int
-    last_meet: str
+    results: int  # 0 for someone an owner moved here
+    last_meet: str | None
     best_points: float | None
 
 
@@ -100,6 +100,7 @@ class ClubBestOut(BaseModel):
 
 class ClubOut(BaseModel):
     name: str
+    also: list[str]  # other spellings merged into this club
     members: list[ClubMemberOut]
     meets: list[ClubMeetOut]
     best: list[ClubBestOut]

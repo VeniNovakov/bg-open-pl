@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { catchError, of } from 'rxjs';
 
 import { ApiService } from '../api';
 import { load } from '../load';
@@ -11,7 +12,9 @@ import { matches } from '../text';
   imports: [RouterLink],
   template: `
     <h1>Clubs</h1>
-    <p class="sub">A lifter is a current member of the club named on their latest result.</p>
+    <p class="sub">A lifter is a current member of the club named on their latest result, unless a club
+      owner has moved them since.</p>
+    @if (me()?.user) { <p><a routerLink="/my-clubs">Manage my clubs →</a></p> }
     @let s = state();
     @switch (s.status) {
       @case ('loading') { <p class="state">Loading clubs…</p> }
@@ -29,7 +32,7 @@ import { matches } from '../text';
             <a class="card" routerLink="/club" [queryParams]="{ name: c.name }">
               <h2>{{ c.name }}</h2>
               <p>{{ c.members }} current · {{ c.lifters }} all time</p>
-              <p class="muted">{{ c.meets }} meet{{ c.meets === 1 ? '' : 's' }} · last {{ c.last_meet }}</p>
+              <p class="muted">{{ c.meets }} meet{{ c.meets === 1 ? '' : 's' }} @if (c.last_meet) { · last {{ c.last_meet }} }</p>
             </a>
           } @empty {
             <p class="state">No club matches.</p>
@@ -40,7 +43,9 @@ import { matches } from '../text';
   `,
 })
 export class ClubsPage {
-  protected readonly state = toSignal(load(inject(ApiService).clubs()), {
+  private readonly api = inject(ApiService);
+  protected readonly me = toSignal(this.api.me().pipe(catchError(() => of(null))));
+  protected readonly state = toSignal(load(this.api.clubs()), {
     initialValue: { status: 'loading' } as const,
   });
   protected readonly query = signal('');

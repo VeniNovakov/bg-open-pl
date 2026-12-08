@@ -3,7 +3,7 @@ import os
 from fastapi import Depends, FastAPI, HTTPException, Query, Response
 
 from ..views import group_lifters
-from .clubs import club_detail, list_clubs
+from .clubs import NO_CHANGES, Overlay, club_detail, list_clubs
 from .deps import get_store
 from .schemas import (
     ClassGroupOut,
@@ -75,14 +75,18 @@ def mount_api(app: FastAPI, store: Store, external: ExternalRecords | None = Non
             raise HTTPException(404, "lifter not found")
         return [lifter_out(x, rec.slug) for rec, x in results]
 
+    def overlay() -> Overlay:
+        changes = getattr(app.state, "club_overlay", None)  # set when accounts are on
+        return changes() if changes else NO_CHANGES
+
     @app.get("/api/clubs", response_model=list[ClubSummaryOut], tags=["clubs"])
     def api_clubs():
-        return list_clubs(store)
+        return list_clubs(store, overlay())
 
     # The name is a query parameter because club names can hold dots and slashes.
     @app.get("/api/clubs/detail", response_model=ClubOut, tags=["clubs"])
     def api_club(name: str):
-        club = club_detail(store, name)
+        club = club_detail(store, name, overlay())
         if club is None:
             raise HTTPException(404, "club not found")
         best = [ClubBestOut(sex=g["sex"], equipment=g["equipment"],

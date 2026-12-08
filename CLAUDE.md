@@ -25,16 +25,20 @@ deployment. The CV may claim only what is actually built here.
     parse and validate protocols.
   - `web/`: FastAPI app. `app.py` (`create_app`), `api.py` (routes), `store.py` (in-memory
     data), `schemas.py`, `external.py` (OPL snapshot reader), `athlete.py`,
-    `clubs.py` (club pages; current club = the one on the latest result).
-  - `db/`: SQLAlchemy models (`users`, `sessions`, `lifters`, `claims`) and Alembic migrations (`alembic.ini` at
-    the root, Postgres from `compose.yaml`), `make_admin.py`.
+    `clubs.py` (club pages; current club = the latest result, or a later approved move; merges
+    and moves come in as an `Overlay`, the results never change).
+  - `db/`: SQLAlchemy models (accounts, claims, club ownership) and Alembic migrations
+    (`alembic.ini` at the root, Postgres from `compose.yaml`), `make_admin.py`.
   - `web/auth.py` (settings; sign-in is off unless configured) and `web/login.py` (Google
     OAuth, server-side sessions; POSTs need `X-Requested-With: bgopl`). Not yet built:
     account deletion, privacy notice, rate limiting.
   - `web/claims.py`: a user claims a lifter, an admin approves at `/app/admin`. `lifters` rows
     give claimed lifters a permanent ID; after a rename in the data, re-point on the admin page.
-  - `tests/`: pytest suite (`test_db.py`, `test_login.py`, `test_claims.py` need
-    `BGOPL_TEST_DSN`).
+  - `web/club_admin.py`: admins grant club ownership; owners merge clubs they own, move
+    lifters (needs the other owner or an admin unless they own both) and ask for new clubs.
+    UI at `/app/my-clubs` and `/app/admin`. Changes go to `audit_log`.
+  - `tests/`: pytest suite (`test_db.py`, `test_login.py`, `test_claims.py`,
+    `test_club_admin.py` need `BGOPL_TEST_DSN`).
 - `frontend/`: Angular 20 app served under `/app/`. Pages in `src/app/pages/`, shared
   components in `src/app/shared/`, global theme in `src/styles.css`.
 - `scripts/`

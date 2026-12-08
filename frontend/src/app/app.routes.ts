@@ -33,6 +33,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/club').then((m) => m.ClubPage),
   },
   {
+    path: 'my-clubs',
+    title: 'My clubs · BG Open Powerlifting',
+    loadComponent: () => import('./pages/my-clubs').then((m) => m.MyClubsPage),
+  },
+  {
     path: 'athletes/:sex/:name',
     title: 'Athlete · BG Open Powerlifting',
     loadComponent: () => import('./pages/athlete').then((m) => m.AthletePage),

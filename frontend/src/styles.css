@@ -86,7 +86,7 @@ td.rk[data-r='3'] { background: #c98b55; }
 .badge.bad { color: var(--bad); border-color: var(--bad); }
 .filters { display: flex; gap: 12px; flex-wrap: wrap; margin: 14px 0; align-items: end; }
 .filters label { display: flex; flex-direction: column; font-size: .8rem; color: var(--muted); gap: 2px; font-weight: 600; }
-select, input[type='search'], button.btn {
+select, input[type='search'], input[type='date'], button.btn {
   font: inherit; padding: 6px 9px; border: 1px solid var(--line); border-radius: 4px;
   background: var(--card); color: var(--text);
 }

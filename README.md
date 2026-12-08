@@ -77,6 +77,9 @@ python -m bgopl.web data/results
 Open http://localhost:8000/app/ (`localhost`, not `127.0.0.1`, or Google's redirect fails).
 After your first sign-in, `python -m bgopl.db.make_admin you@example.com` makes you an admin.
 
+Signed-in users can claim their lifter profile or ask to manage a club (on the club's page).
+Admins approve at `/app/admin`. Club owners merge spellings and move lifters at `/app/my-clubs`.
+
 Set `BGOPL_BASE_URL` when the site has another address. The Docker image does not include
 sign-in yet.
 

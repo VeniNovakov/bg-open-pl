@@ -6,10 +6,11 @@ import { combineLatest, map, switchMap } from 'rxjs';
 import { ApiService, Club, MeetSummary } from '../api';
 import { SEX_LABEL, athleteLink, kg, points } from '../format';
 import { Loaded, load } from '../load';
+import { ClubBoxComponent } from '../shared/club-box';
 
 @Component({
   selector: 'app-club-page',
-  imports: [RouterLink],
+  imports: [RouterLink, ClubBoxComponent],
   template: `
     <p><a routerLink="/clubs">← All clubs</a></p>
     @let s = state();
@@ -20,6 +21,10 @@ import { Loaded, load } from '../load';
         <div class="hero"><h1>{{ s.data.club.name }}</h1>
           <p class="sub">{{ current().length }} current · {{ s.data.club.members.length }} all time
             · {{ s.data.club.meets.length }} meet{{ s.data.club.meets.length === 1 ? '' : 's' }}</p>
+          @if (s.data.club.also.length) {
+            <p class="sub">Also listed as {{ s.data.club.also.join(', ') }}</p>
+          }
+          <app-club-box [name]="s.data.club.name" />
         </div>
 
         @for (g of s.data.club.best; track g.sex + g.equipment) {
@@ -52,7 +57,13 @@ import { Loaded, load } from '../load';
                 <td>{{ m.sex ? sexLabel[m.sex] : '-' }}</td>
                 <td class="n">{{ m.results }}</td>
                 <td class="n">{{ points(m.best_points) }}</td>
-                <td><a [routerLink]="['/meets', m.last_meet]">{{ m.last_meet }}</a></td>
+                <td>
+                  @if (m.last_meet) {
+                    <a [routerLink]="['/meets', m.last_meet]">{{ m.last_meet }}</a>
+                  } @else {
+                    <span class="muted">moved here</span>
+                  }
+                </td>
               </tr>
             }
           </table></div>

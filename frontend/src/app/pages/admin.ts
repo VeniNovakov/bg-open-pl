@@ -5,10 +5,11 @@ import { Observable, switchMap } from 'rxjs';
 
 import { AdminClaim, ApiService } from '../api';
 import { Loaded, load, messageOf } from '../load';
+import { AdminClubsComponent } from '../shared/admin-clubs';
 
 @Component({
   selector: 'app-admin-page',
-  imports: [RouterLink],
+  imports: [RouterLink, AdminClubsComponent],
   template: `
     <h1>Lifter claims</h1>
     <p class="sub">Check that the person really is the lifter before approving. Names and results
@@ -51,6 +52,7 @@ import { Loaded, load, messageOf } from '../load';
         }
       }
     }
+    <app-admin-clubs />
   `,
 })
 export class AdminPage {

@@ -26,6 +26,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from ..db.models import Claim, ClaimedLifter, Session, User
 from .auth import AuthSettings
 from .claims import mount_claims
+from .club_admin import mount_club_admin
 
 SESSION_COOKIE = "bgopl_session"
 SESSION_LIFETIME = timedelta(days=30)
@@ -157,3 +158,4 @@ def mount_login(app: FastAPI, settings: AuthSettings,
                          "lifter": lifter and {"sex": lifter.sex, "name": lifter.name}}}
 
     mount_claims(app, engine, current_user, _from_our_page)
+    mount_club_admin(app, engine, current_user, _from_our_page)

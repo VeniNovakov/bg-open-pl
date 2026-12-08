@@ -36,7 +36,7 @@ def _key(name: str) -> str:
     return name.casefold().strip()
 
 
-def _lifter_row(db: Db, store: Store, sex: str, name: str) -> ClaimedLifter:
+def lifter_row(db: Db, store: Store, sex: str, name: str) -> ClaimedLifter:
     """The row for a lifter who is in the results (hidden lifters are not), made if new."""
     results = store.athlete_results(sex, name)
     if not results:
@@ -54,9 +54,8 @@ def _approved(db: Db, lifter_id: int) -> Claim | None:
     return db.scalar(select(Claim).where(Claim.lifter_id == lifter_id, Claim.status == "approved"))
 
 
-def mount_claims(app: FastAPI, engine: Engine,
-                 current_user: Callable[[Request], User | None],
-                 from_our_page: Callable) -> None:
+def guards(current_user: Callable[[Request], User | None]) -> tuple[Callable, Callable]:
+    """Dependencies that require a signed-in user, and an admin."""
     def signed_in(user: User | None = Depends(current_user)) -> User:
         if user is None:
             raise HTTPException(401, "sign in first")
@@ -67,6 +66,13 @@ def mount_claims(app: FastAPI, engine: Engine,
             raise HTTPException(403, "admins only")
         return user
 
+    return signed_in, admin
+
+
+def mount_claims(app: FastAPI, engine: Engine,
+                 current_user: Callable[[Request], User | None],
+                 from_our_page: Callable) -> None:
+    signed_in, admin = guards(current_user)
     changes = [Depends(from_our_page)]
 
     @app.get("/api/claims/lifter", tags=["claims"])
@@ -93,7 +99,7 @@ def mount_claims(app: FastAPI, engine: Engine,
     def create_claim(body: LifterIn, user: User = Depends(signed_in),
                      store: Store = Depends(get_store)):
         with Db(engine) as db:
-            row = _lifter_row(db, store, body.sex, body.name)
+            row = lifter_row(db, store, body.sex, body.name)
             if _approved(db, row.id):
                 raise HTTPException(409, "this lifter is already claimed")
             db.add(Claim(user_id=user.id, lifter_id=row.id))
@@ -157,7 +163,7 @@ def mount_claims(app: FastAPI, engine: Engine,
             if claim is None:
                 raise HTTPException(404, "no such claim")
             sex = db.get_one(ClaimedLifter, claim.lifter_id).sex
-            claim.lifter_id = _lifter_row(db, store, sex, body.name).id
+            claim.lifter_id = lifter_row(db, store, sex, body.name).id
             try:
                 db.commit()
             except IntegrityError:
