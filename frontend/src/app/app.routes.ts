@@ -37,5 +37,15 @@ export const routes: Routes = [
     title: 'Athlete · BG Open Powerlifting',
     loadComponent: () => import('./pages/athlete').then((m) => m.AthletePage),
   },
+  {
+    path: 'welcome',
+    title: 'Create account · BG Open Powerlifting',
+    loadComponent: () => import('./pages/welcome').then((m) => m.WelcomePage),
+  },
+  {
+    path: 'admin',
+    title: 'Admin · BG Open Powerlifting',
+    loadComponent: () => import('./pages/admin').then((m) => m.AdminPage),
+  },
   { path: '**', redirectTo: '' },
 ];

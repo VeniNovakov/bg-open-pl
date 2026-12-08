@@ -1,7 +1,5 @@
 """Needs PostgreSQL: set BGOPL_TEST_DSN. Works in a throwaway schema, so no data is touched."""
 
-import os
-import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -14,29 +12,19 @@ from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
-from sqlalchemy import create_engine, func, inspect, select, text
+from sqlalchemy import create_engine, func, inspect, select
 from sqlalchemy.orm import Session as Db
 
 from bgopl.db.models import Base, Session, User
 
-DSN = os.environ.get("BGOPL_TEST_DSN")
-pytestmark = [pytest.mark.db, pytest.mark.skipif(not DSN, reason="BGOPL_TEST_DSN is not set")]
+pytestmark = pytest.mark.db
 
 
 @pytest.fixture
-def connection():
-    schema = f"test_{uuid.uuid4().hex}"
-    engine = create_engine(DSN)
+def connection(db_url):
+    engine = create_engine(db_url)
     with engine.connect() as conn:
-        conn.execute(text(f"CREATE SCHEMA {schema}"))
-        conn.execute(text(f"SET search_path TO {schema}"))
-        conn.commit()
-        try:
-            yield conn
-        finally:
-            conn.rollback()
-            conn.execute(text(f"DROP SCHEMA {schema} CASCADE"))
-            conn.commit()
+        yield conn
     engine.dispose()
 
 

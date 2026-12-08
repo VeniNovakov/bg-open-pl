@@ -10,13 +10,14 @@ import { SEX_LABEL, kg, placeText, points } from '../format';
 import { Loaded, load } from '../load';
 import { cityOf } from '../geo';
 import { AttemptsComponent } from '../shared/attempts';
+import { ClaimBoxComponent } from '../shared/claim-box';
 import { PointsChartComponent } from '../shared/points-chart';
 import { RouteMapComponent, Stop } from '../shared/route-map';
 import { StatusBadgeComponent } from '../shared/status-badge';
 
 @Component({
   selector: 'app-athlete-page',
-  imports: [RouterLink, KeyValuePipe, AttemptsComponent, PointsChartComponent, RouteMapComponent, StatusBadgeComponent],
+  imports: [RouterLink, KeyValuePipe, AttemptsComponent, PointsChartComponent, RouteMapComponent, StatusBadgeComponent, ClaimBoxComponent],
   template: `
     <p><a routerLink="/app">← All meets</a></p>
     @let s = state();
@@ -29,7 +30,8 @@ import { StatusBadgeComponent } from '../shared/status-badge';
           @for (c of clubs(); track c; let last = $last) {
             <a routerLink="/club" [queryParams]="{ name: c }">{{ c }}</a>{{ last ? '' : ', ' }}
           } }
-          · {{ results().length }} meet{{ results().length === 1 ? '' : 's' }}</p></div>
+          · {{ results().length }} meet{{ results().length === 1 ? '' : 's' }}</p>
+          <app-claim-box [sex]="sex()" [name]="name()" /></div>
 
         @for (e of bests() | keyvalue; track e.key) {
           @if (e.value.length) {

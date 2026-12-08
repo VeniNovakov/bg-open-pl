@@ -56,20 +56,31 @@ Use another port with `-p 9000:8000` (the container always listens on 8000).
   `data/` are excluded by `.dockerignore`.
 - The server runs as a non-root user (uid 10001) with `uvicorn` on port 8000.
 
-## Database (accounts, in progress)
+## Accounts (optional)
 
-Accounts and sessions live in Postgres. The site does not use it yet, and runs without it.
+Google sign-in, with accounts and sessions in Postgres. Without the settings below the site
+runs as before, with no sign-in button.
+
+1. In Google Cloud Console, create an OAuth client of type "Web application" with the redirect
+   URI `http://localhost:8000/api/auth/google/callback`.
+2. `cp .env.example .env`, then fill in `.env` (never `.env.example`).
+3. Run:
 
 ```bash
-cp .env.example .env            # then set POSTGRES_PASSWORD
 docker compose up -d --wait
-pip install -e ".[web,db]"
-set -a; source .env; set +a     # loads BGOPL_DATABASE_URL
+pip install -e ".[web,db,auth]"
+set -a; source .env; set +a
 alembic upgrade head
+python -m bgopl.web data/results
 ```
 
-`docker compose down` stops it and keeps the data; `down -v` deletes the data.
+Open http://localhost:8000/app/ (`localhost`, not `127.0.0.1`, or Google's redirect fails).
+After your first sign-in, `python -m bgopl.db.make_admin you@example.com` makes you an admin.
 
+Set `BGOPL_BASE_URL` when the site has another address. The Docker image does not include
+sign-in yet.
+
+`docker compose down` stops the database and keeps the data; `down -v` deletes the data.
 To run the database tests too, set `BGOPL_TEST_DSN="$BGOPL_DATABASE_URL"` before pytest.
 
 ## Troubleshooting

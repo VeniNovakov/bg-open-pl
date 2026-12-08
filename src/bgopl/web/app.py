@@ -8,6 +8,7 @@ from fastapi import FastAPI
 
 from ..models import Lifter
 from .api import mount_api
+from .auth import AuthSettings, mount_auth, settings_from_env
 from .routes import mount_routes
 from .external import ExternalRecords
 from .store import Store
@@ -20,7 +21,8 @@ def athlete_url(lifter: Lifter) -> str:
 
 def create_app(data_dir: str | Path | None = None,
                suppress_file: str | Path | None = None,
-               external_file: str | Path | None = None) -> FastAPI:
+               external_file: str | Path | None = None,
+               auth: AuthSettings | None = None) -> FastAPI:
     data_dir = data_dir or os.environ.get("BGOPL_DATA_DIR", "data")
     suppress_file = suppress_file or os.environ.get("BGOPL_SUPPRESS_FILE")
     external_file = external_file or os.environ.get(
@@ -34,5 +36,6 @@ def create_app(data_dir: str | Path | None = None,
     app.state.store = store
 
     mount_api(app, store, external)
+    mount_auth(app, auth or settings_from_env())
     mount_routes(app)
     return app
