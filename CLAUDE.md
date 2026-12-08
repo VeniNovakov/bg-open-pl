@@ -24,7 +24,8 @@ deployment. The CV may claim only what is actually built here.
   - `parse_standard.py`, `validate_standard.py`, `models.py`, `points.py` (IPF GL), `views.py`:
     parse and validate protocols.
   - `web/`: FastAPI app. `app.py` (`create_app`), `api.py` (routes), `store.py` (in-memory
-    data), `schemas.py`, `external.py` (OPL snapshot reader), `athlete.py`.
+    data), `schemas.py`, `external.py` (OPL snapshot reader), `athlete.py`,
+    `clubs.py` (club pages; current club = the one on the latest result).
   - `tests/`: pytest suite.
 - `frontend/`: Angular 20 app served under `/app/`. Pages in `src/app/pages/`, shared
   components in `src/app/shared/`, global theme in `src/styles.css`.

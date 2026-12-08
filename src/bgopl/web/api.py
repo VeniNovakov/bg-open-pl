@@ -3,9 +3,13 @@ import os
 from fastapi import Depends, FastAPI, HTTPException, Query, Response
 
 from ..views import group_lifters
+from .clubs import club_detail, list_clubs
 from .deps import get_store
 from .schemas import (
     ClassGroupOut,
+    ClubBestOut,
+    ClubOut,
+    ClubSummaryOut,
     FindingOut,
     LifterOut,
     MeetOut,
@@ -70,6 +74,22 @@ def mount_api(app: FastAPI, store: Store, external: ExternalRecords | None = Non
         if not results:
             raise HTTPException(404, "lifter not found")
         return [lifter_out(x, rec.slug) for rec, x in results]
+
+    @app.get("/api/clubs", response_model=list[ClubSummaryOut], tags=["clubs"])
+    def api_clubs():
+        return list_clubs(store)
+
+    # The name is a query parameter because club names can hold dots and slashes.
+    @app.get("/api/clubs/detail", response_model=ClubOut, tags=["clubs"])
+    def api_club(name: str):
+        club = club_detail(store, name)
+        if club is None:
+            raise HTTPException(404, "club not found")
+        best = [ClubBestOut(sex=g["sex"], equipment=g["equipment"],
+                            rows=[RankingRowOut(rank=i, lifter=lifter_out(x, rec.slug))
+                                  for i, (rec, x) in enumerate(g["rows"], 1)])
+                for g in club["best"]]
+        return ClubOut(**{**club, "best": best})
 
     @app.get("/api/external-records", response_model=ExternalSnapshotOut, tags=["records"])
     def api_external_records(response: Response):

@@ -70,6 +70,41 @@ class RankingRowOut(BaseModel):
     lifter: LifterOut
 
 
+class ClubSummaryOut(BaseModel):
+    name: str
+    members: int  # lifters whose current club this is
+    lifters: int  # everyone who ever lifted for it
+    meets: int
+    last_meet: str
+
+
+class ClubMemberOut(BaseModel):
+    name: str
+    sex: str | None
+    current: bool
+    results: int
+    last_meet: str
+    best_points: float | None
+
+
+class ClubMeetOut(BaseModel):
+    slug: str
+    lifters: int  # results for this club at the meet
+
+
+class ClubBestOut(BaseModel):
+    sex: str
+    equipment: str
+    rows: list[RankingRowOut]
+
+
+class ClubOut(BaseModel):
+    name: str
+    members: list[ClubMemberOut]
+    meets: list[ClubMeetOut]
+    best: list[ClubBestOut]
+
+
 def _f(value) -> float | None:
     return None if value is None else float(value)
 

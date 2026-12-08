@@ -118,7 +118,7 @@ const SORT_VALUE: Record<SortKey, (r: RankingRow) => string | number> = {
             <tr>
               <td class="rk" [attr.data-r]="r.rank">{{ r.rank }}</td>
               <td><a [routerLink]="link(r.lifter)">{{ r.lifter.name }}</a></td>
-              <td>{{ r.lifter.club }}</td>
+              <td>@if (r.lifter.club) { <a routerLink="/club" [queryParams]="{ name: r.lifter.club }">{{ r.lifter.club }}</a> }</td>
               <td>{{ r.lifter.weight_class }}</td>
               <td class="n">{{ kg(r.lifter.body_weight_kg) }}</td>
               <td class="n">{{ kg(r.lifter.squat.best_kg) }}</td>

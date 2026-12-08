@@ -19,6 +19,7 @@ import { SearchBox } from './shared/search-box';
           >
           <a routerLink="/rankings" routerLinkActive="active">Rankings</a>
           <a routerLink="/records" routerLinkActive="active">Records</a>
+          <a routerLink="/clubs" routerLinkActive="active">Clubs</a>
           <a href="/docs">API</a>
         </nav>
         <app-search-box />

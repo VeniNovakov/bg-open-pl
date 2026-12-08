@@ -68,7 +68,7 @@ import { StatusBadgeComponent } from '../shared/status-badge';
               <tr>
                 <td>{{ place(l) }}</td>
                 <td><a [routerLink]="link(l)">{{ l.name }}</a> <app-status-badge [status]="l.status" /></td>
-                <td>{{ l.club }}</td>
+                <td>@if (l.club) { <a routerLink="/club" [queryParams]="{ name: l.club }">{{ l.club }}</a> }</td>
                 <td class="n">{{ kg(l.body_weight_kg) }}</td>
                 <td><app-attempts [lift]="l.squat" /></td>
                 <td><app-attempts [lift]="l.bench" /></td>

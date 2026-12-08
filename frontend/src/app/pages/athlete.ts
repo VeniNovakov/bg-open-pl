@@ -25,7 +25,10 @@ import { StatusBadgeComponent } from '../shared/status-badge';
       @case ('error') { <p class="state error">{{ s.message }}</p> }
       @case ('ready') {
         <div class="hero"><h1>{{ name() }}</h1>
-        <p class="sub">{{ sexLabel() }}@if (clubs().length) { · {{ clubs().join(', ') }} }
+        <p class="sub">{{ sexLabel() }}@if (clubs().length) { ·
+          @for (c of clubs(); track c; let last = $last) {
+            <a routerLink="/club" [queryParams]="{ name: c }">{{ c }}</a>{{ last ? '' : ', ' }}
+          } }
           · {{ results().length }} meet{{ results().length === 1 ? '' : 's' }}</p></div>
 
         @for (e of bests() | keyvalue; track e.key) {

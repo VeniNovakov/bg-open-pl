@@ -22,6 +22,17 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/records').then((m) => m.RecordsPage),
   },
   {
+    path: 'clubs',
+    title: 'Clubs · BG Open Powerlifting',
+    loadComponent: () => import('./pages/clubs').then((m) => m.ClubsPage),
+  },
+  {
+    // The name is a query parameter: club names can hold dots, which would 404 on reload.
+    path: 'club',
+    title: 'Club · BG Open Powerlifting',
+    loadComponent: () => import('./pages/club').then((m) => m.ClubPage),
+  },
+  {
     path: 'athletes/:sex/:name',
     title: 'Athlete · BG Open Powerlifting',
     loadComponent: () => import('./pages/athlete').then((m) => m.AthletePage),

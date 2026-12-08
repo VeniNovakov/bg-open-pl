@@ -73,6 +73,31 @@ export interface Info {
   unreadable_files: number;
 }
 
+export interface ClubSummary {
+  name: string;
+  /** Lifters whose current club this is. */
+  members: number;
+  lifters: number;
+  meets: number;
+  last_meet: string;
+}
+
+export interface ClubMember {
+  name: string;
+  sex: 'F' | 'M' | null;
+  current: boolean;
+  results: number;
+  last_meet: string;
+  best_points: number | null;
+}
+
+export interface Club {
+  name: string;
+  members: ClubMember[];
+  meets: { slug: string; lifters: number }[];
+  best: { sex: 'F' | 'M'; equipment: string; rows: RankingRow[] }[];
+}
+
 export interface RankingQuery {
   sex?: 'F' | 'M' | '';
   equipment?: string;
@@ -145,6 +170,14 @@ export class ApiService {
       if (value !== undefined && value !== '') params = params.set(key, String(value));
     }
     return this.http.get<string[]>('/api/rankings/classes', { params });
+  }
+
+  clubs(): Observable<ClubSummary[]> {
+    return this.http.get<ClubSummary[]>('/api/clubs');
+  }
+
+  club(name: string): Observable<Club> {
+    return this.http.get<Club>('/api/clubs/detail', { params: new HttpParams().set('name', name) });
   }
 
   athlete(sex: string, name: string): Observable<Lifter[]> {
