@@ -14,8 +14,8 @@ deployment. The CV may claim only what is actually built here.
   `/api/info`, and used only in the OPL fetcher's User-Agent).
 - Never put storage keys or secrets in chat or project files.
 - Ask for what you need instead of guessing. If a tool call is rejected, stop and wait.
-- The user commits. Suggest a message, do not run `git commit` unless asked. Commit
-  trailers (when asked): `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+- The user commits. Suggest a message, do not run `git commit` unless asked. Never add
+  co-author or session trailers to commit messages.
 - Keep changes minimal: no leftover or duplicate files, no unused imports.
 
 ## Layout
